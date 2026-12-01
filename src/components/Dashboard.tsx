@@ -10,8 +10,9 @@ import {
   Award,
   Trash2,
   Zap,
+  ClipboardCheck,
 } from 'lucide-react'
-import { ALL_MCQS, ALL_FRQS, MODULES } from '../data'
+import { ALL_MCQS, PACKET_MCQS, ALL_FRQS, MODULES } from '../data'
 import { AppView, ModuleId, UserProgress } from '../types'
 
 interface DashboardProps {
@@ -59,6 +60,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
 }) => {
   const totalMCQs = ALL_MCQS.length
   const masteredMCQs = ALL_MCQS.filter((q) => progress.attempts[q.id]?.correct).length
+  const packetTotal = PACKET_MCQS.length
+  const packetMastered = PACKET_MCQS.filter((q) => progress.attempts[q.id]?.correct).length
+  const packetPct = Math.round((packetMastered / packetTotal) * 100)
 
   const totalFRQPoints = ALL_FRQS.reduce((sum, f) => sum + f.totalPoints, 0)
   const earnedFRQPoints = ALL_FRQS.reduce((sum, f) => {
@@ -103,6 +107,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                onClick={() => onChangeView('packet')}
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-[#090D16] hover:bg-amber-300 shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+              >
+                <ClipboardCheck className="h-4 w-4" />
+                Simple Circuits Packet ({packetMastered}/{packetTotal})
+              </button>
               <button
                 onClick={() => onChangeView('exam')}
                 className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-sm font-bold text-[#090D16] hover:bg-cyan-300 shadow-lg shadow-cyan-500/20 transition-all cursor-pointer"
@@ -177,6 +188,40 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Dedicated Class Packet Spotlight */}
+      <section className="rounded-2xl border border-amber-500/35 bg-gradient-to-r from-amber-500/10 via-[#111827] to-[#111827] p-5 sm:p-6 shadow-xl">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-amber-300">
+              <ClipboardCheck className="h-4 w-4" />
+              Assigned Test Booklet Section
+            </div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-50">
+              College Board: Simple Circuits Topic Questions (19 Problems)
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300">
+              Dedicated interactive worksheet covering Booklet Problems #1–#5, #8–#10, #12–#17,
+              #19–#20, #23–#24, and #27 with single-card and full-worksheet modes.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <div className="text-xs font-mono text-slate-400">Completed</div>
+              <div className="font-mono text-xl font-extrabold text-amber-300">
+                {packetMastered}/{packetTotal} ({packetPct}%)
+              </div>
+            </div>
+            <button
+              onClick={() => onChangeView('packet')}
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-extrabold text-[#090D16] hover:bg-amber-300 transition-colors cursor-pointer"
+            >
+              Open Packet <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </section>

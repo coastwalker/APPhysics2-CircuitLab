@@ -2,6 +2,7 @@ import React from 'react'
 import {
   Cpu,
   LayoutDashboard,
+  ClipboardCheck,
   BookOpenCheck,
   Timer,
   RotateCcw,
@@ -16,6 +17,7 @@ interface NavbarProps {
   onChangeView: (view: AppView) => void
   streak: number
   remediationCount: number
+  packetProgressText: string
   onOpenEquations: () => void
   onLogout: () => void
 }
@@ -25,6 +27,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onChangeView,
   streak,
   remediationCount,
+  packetProgressText,
   onOpenEquations,
   onLogout,
 }) => {
@@ -33,8 +36,15 @@ export const Navbar: React.FC<NavbarProps> = ({
     label: string
     icon: React.ReactNode
     badge?: number
+    pill?: string
   }> = [
     { id: 'dashboard', label: 'Mastery Hub', icon: <LayoutDashboard className="h-4 w-4" /> },
+    {
+      id: 'packet',
+      label: 'Class Packet',
+      icon: <ClipboardCheck className="h-4 w-4" />,
+      pill: packetProgressText,
+    },
     { id: 'drill', label: 'Topic Drill', icon: <BookOpenCheck className="h-4 w-4" /> },
     { id: 'exam', label: 'Exam Simulator', icon: <Timer className="h-4 w-4" /> },
     {
@@ -86,7 +96,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               >
                 {item.icon}
-                <span className="hidden sm:inline">{item.label}</span>
+                <span className="hidden lg:inline">{item.label}</span>
+                {item.pill && (
+                  <span className="hidden sm:inline-flex ml-0.5 rounded-full bg-amber-500/20 border border-amber-500/35 px-1.5 py-0.2 text-[10px] font-mono font-bold text-amber-300">
+                    {item.pill}
+                  </span>
+                )}
                 {item.badge !== undefined && item.badge > 0 && (
                   <span className="ml-0.5 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500/20 border border-rose-500/40 px-1 text-[10px] font-mono font-bold text-rose-300">
                     {item.badge}

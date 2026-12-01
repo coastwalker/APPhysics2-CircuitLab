@@ -51,6 +51,14 @@ export type CircuitDiagramId =
   | 'frq2-capacitor-replace'
   | 'frq3-combo-circuit'
   | 'frq3-rc-steady-state'
+  | 'pkt-q3-cylinder-rst'
+  | 'pkt-q5-wire-particles'
+  | 'pkt-q9-9v-battery-resistor'
+  | 'pkt-q19-four-switches'
+  | 'pkt-q20-two-switches-three-resistors'
+  | 'pkt-q23-six-bulbs'
+  | 'pkt-q24-xyz-switch'
+  | 'pkt-q27-sx-sy-four-resistors'
 
 export type PhysicsGraphId =
   | 'm1-q-vs-t'
@@ -62,6 +70,7 @@ export type PhysicsGraphId =
   | 'm8-rc-q-vs-t-rx-ry'
   | 'm9-st-iv-unlabeled'
   | 'frq1-inv-i-vs-r'
+  | 'pkt-q8-wire-xy-charge'
 
 export interface QuestionOption {
   id: 'A' | 'B' | 'C' | 'D'
@@ -71,6 +80,8 @@ export interface QuestionOption {
 
 export interface MCQQuestion {
   id: string
+  packetNumber?: number
+  packetTopic?: 'current' | 'resistivity' | 'switches'
   moduleId: ModuleId
   questionType: 'single' | 'select-two'
   difficulty: 'Core' | 'AP Standard' | 'High-Trap'
@@ -150,4 +161,4 @@ export interface UserProgress {
   examHistory: ExamRecord[]
 }
 
-export type AppView = 'dashboard' | 'drill' | 'exam' | 'remediation'
+export type AppView = 'dashboard' | 'packet' | 'drill' | 'exam' | 'remediation'

@@ -1189,6 +1189,283 @@ export const CircuitDiagram: React.FC<CircuitDiagramProps> = ({ id, caption, cla
             <Junction x={245} y={175} />
           </svg>
         )
+
+      case 'pkt-q3-cylinder-rst':
+        return (
+          <svg viewBox="0 0 440 150" className="w-full max-w-md mx-auto">
+            {/* Conducting cylinder segment with wavy cut ends */}
+            <path
+              d="M 65 55 L 375 55 Q 366 67 375 78 Q 384 89 375 100 L 65 100 Q 74 89 65 78 Q 56 67 65 55 Z"
+              fill="#1E293B"
+              stroke="#22D3EE"
+              strokeWidth="2.2"
+            />
+            {[
+              { x: 120, label: 'R', pot: '−1 V', color: '#FB7185' },
+              { x: 220, label: 'S', pot: '0 V', color: '#94A3B8' },
+              { x: 320, label: 'T', pot: '+1 V', color: '#FBBF24' },
+            ].map((pt) => (
+              <g key={pt.label}>
+                <line
+                  x1={pt.x}
+                  y1={36}
+                  x2={pt.x}
+                  y2={116}
+                  stroke="#94A3B8"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 3"
+                />
+                <circle cx={pt.x} cy={77.5} r={4.5} fill={pt.color} stroke="#0B1120" strokeWidth="1.2" />
+                <text
+                  x={pt.x}
+                  y={28}
+                  fill="#F8FAFC"
+                  fontSize={14}
+                  fontWeight={800}
+                  textAnchor="middle"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {pt.label}
+                </text>
+                <text
+                  x={pt.x}
+                  y={135}
+                  fill={pt.color}
+                  fontSize={13}
+                  fontWeight={700}
+                  textAnchor="middle"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {pt.pot}
+                </text>
+              </g>
+            ))}
+          </svg>
+        )
+
+      case 'pkt-q5-wire-particles':
+        return (
+          <svg viewBox="0 0 460 285" className="w-full max-w-lg mx-auto">
+            <defs>
+              <marker id="vel-arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <polygon points="0,0.5 6,3 0,5.5" fill="#22D3EE" />
+              </marker>
+            </defs>
+            {/* Option A: At rest */}
+            <g transform="translate(15, 10)">
+              <text x="0" y="25" fill="#FBBF24" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">(A)</text>
+              <rect x="36" y="6" width="390" height="44" rx="6" fill="#111827" stroke="#334155" strokeWidth="1.8" />
+              {[85, 140, 205, 265, 325, 380].map((cx, i) => (
+                <circle key={i} cx={cx} cy={i % 2 === 0 ? 21 : 35} r={3.6} fill="#F8FAFC" />
+              ))}
+            </g>
+            {/* Option B: Strictly 1D horizontal left/right */}
+            <g transform="translate(15, 76)">
+              <text x="0" y="25" fill="#FBBF24" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">(B)</text>
+              <rect x="36" y="6" width="390" height="44" rx="6" fill="#111827" stroke="#334155" strokeWidth="1.8" />
+              {[
+                { x: 112, y: 20, dx: -34, dy: 0 },
+                { x: 96, y: 36, dx: 34, dy: 0 },
+                { x: 245, y: 18, dx: -34, dy: 0 },
+                { x: 205, y: 36, dx: 38, dy: 0 },
+                { x: 350, y: 20, dx: 36, dy: 0 },
+                { x: 388, y: 36, dx: -36, dy: 0 },
+              ].map((p, i) => (
+                <g key={i}>
+                  <circle cx={p.x} cy={p.y} r={3.6} fill="#F8FAFC" />
+                  <line x1={p.x} y1={p.y} x2={p.x + p.dx} y2={p.y + p.dy} stroke="#22D3EE" strokeWidth="1.8" markerEnd="url(#vel-arr)" />
+                </g>
+              ))}
+            </g>
+            {/* Option C: Uniform drift right */}
+            <g transform="translate(15, 142)">
+              <text x="0" y="25" fill="#FBBF24" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">(C)</text>
+              <rect x="36" y="6" width="390" height="44" rx="6" fill="#111827" stroke="#334155" strokeWidth="1.8" />
+              {[75, 135, 195, 255, 315, 365].map((cx, i) => {
+                const cy = i % 2 === 0 ? 20 : 36
+                return (
+                  <g key={i}>
+                    <circle cx={cx} cy={cy} r={3.6} fill="#F8FAFC" />
+                    <line x1={cx} y1={cy} x2={cx + 34} y2={cy} stroke="#22D3EE" strokeWidth="1.8" markerEnd="url(#vel-arr)" />
+                  </g>
+                )
+              })}
+            </g>
+            {/* Option D: Random 2D thermal directions (net = 0) */}
+            <g transform="translate(15, 208)">
+              <text x="0" y="25" fill="#FBBF24" fontSize="13" fontWeight="700" fontFamily="JetBrains Mono, monospace">(D)</text>
+              <rect x="36" y="6" width="390" height="44" rx="6" fill="#111827" stroke="#334155" strokeWidth="1.8" />
+              {[
+                { x: 88, y: 32, dx: 24, dy: -16 },
+                { x: 152, y: 18, dx: -26, dy: 14 },
+                { x: 215, y: 34, dx: -18, dy: -18 },
+                { x: 272, y: 18, dx: 22, dy: 18 },
+                { x: 334, y: 28, dx: -28, dy: -6 },
+                { x: 382, y: 24, dx: 26, dy: 8 },
+              ].map((p, i) => (
+                <g key={i}>
+                  <circle cx={p.x} cy={p.y} r={3.6} fill="#F8FAFC" />
+                  <line x1={p.x} y1={p.y} x2={p.x + p.dx} y2={p.y + p.dy} stroke="#22D3EE" strokeWidth="1.8" markerEnd="url(#vel-arr)" />
+                </g>
+              ))}
+            </g>
+          </svg>
+        )
+
+      case 'pkt-q9-9v-battery-resistor':
+        return (
+          <svg viewBox="0 0 440 210" className="w-full max-w-md mx-auto">
+            {/* 9V Rectangular Battery in center-top */}
+            <rect x="192" y="52" width="56" height="72" rx="5" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
+            <rect x="192" y="52" width="56" height="22" rx="4" fill="#334155" stroke="#94A3B8" strokeWidth="1.5" />
+            {/* Left post = Negative Terminal */}
+            <circle cx="207" cy="48" r="5" fill="#64748B" stroke="#E2E8F0" strokeWidth="1.5" />
+            {/* Right post = Positive Terminal */}
+            <circle cx="233" cy="48" r="5" fill="#FBBF24" stroke="#FEF08A" strokeWidth="1.5" />
+            <text x="148" y="24" fill="#FB7185" fontSize="11.5" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+              Negative (−)
+            </text>
+            <text x="148" y="38" fill="#FB7185" fontSize="11" textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+              Terminal
+            </text>
+            <line x1="175" y1="34" x2="203" y2="45" stroke="#FB7185" strokeWidth="1.4" />
+
+            <text x="302" y="24" fill="#FBBF24" fontSize="11.5" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+              Positive (+)
+            </text>
+            <text x="302" y="38" fill="#FBBF24" fontSize="11" textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+              Terminal
+            </text>
+            <line x1="270" y1="34" x2="238" y2="45" stroke="#FBBF24" strokeWidth="1.4" />
+
+            {/* Left wire from Negative terminal to left side of Resistor */}
+            <path
+              d="M 207 48 C 185 20, 175 118, 110 124 C 65 128, 65 166, 135 166"
+              fill="none"
+              stroke="#22D3EE"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            {/* Right wire from Positive terminal to right side of Resistor */}
+            <path
+              d="M 233 48 C 255 20, 265 118, 330 124 C 375 128, 375 166, 305 166"
+              fill="none"
+              stroke="#22D3EE"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            {/* Bottom rectangular block Resistor */}
+            <rect x="135" y="150" width="170" height="30" rx="4" fill="#0F172A" stroke="#F8FAFC" strokeWidth="2.2" />
+            <text x="220" y="198" fill="#F8FAFC" fontSize="12.5" fontWeight="700" textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+              Resistor
+            </text>
+          </svg>
+        )
+
+      case 'pkt-q19-four-switches':
+        return (
+          <svg viewBox="0 0 450 235" className="w-full max-w-md mx-auto">
+            {/* Outer perimeter */}
+            <Wire d="M 75 38 L 375 38 L 375 195 L 75 195 Z" />
+            {/* Bulb X inner loop to S4 */}
+            <Wire d="M 195 38 L 195 145 L 75 145" />
+            {/* Bulb Y vertical branch */}
+            <Wire d="M 305 38 L 305 195" />
+            {/* Battery on left (above node at y=145) */}
+            <Battery x={75} y={92} label="ε" />
+            {/* Switches S1, S2, S3, S4 */}
+            <Switch x={135} y={38} label="S₁" labelDy={20} />
+            <Switch x={250} y={38} label="S₂" labelDy={20} />
+            <Switch x={375} y={116} orientation="vertical" label="S₃" />
+            <Switch x={135} y={145} label="S₄" labelDy={22} />
+            {/* Bulbs X, Y, Z */}
+            <Bulb x={195} y={92} label="X" labelDx={-24} labelDy={5} />
+            <Bulb x={305} y={116} label="Y" labelDx={-24} labelDy={5} />
+            <Bulb x={195} y={195} label="Z" labelDy={28} />
+            {/* Junctions */}
+            <Junction x={195} y={38} />
+            <Junction x={305} y={38} />
+            <Junction x={75} y={145} />
+            <Junction x={305} y={195} />
+          </svg>
+        )
+
+      case 'pkt-q20-two-switches-three-resistors':
+        return (
+          <svg viewBox="0 0 440 225" className="w-full max-w-md mx-auto">
+            <Wire d="M 75 40 L 365 40 L 365 188 L 75 188 Z" />
+            <Wire d="M 205 40 L 205 188" />
+            <Battery x={75} y={114} label="ε" />
+            <Resistor x={205} y={84} orientation="vertical" label="R₁" labelDx={16} />
+            <Switch x={205} y={146} orientation="vertical" label="S_A" />
+            <Switch x={285} y={40} label="S_B" />
+            <Resistor x={365} y={114} orientation="vertical" label="R₂" labelDx={-18} />
+            <Resistor x={285} y={188} label="R₃" labelDy={24} />
+            <Junction x={205} y={40} />
+            <Junction x={205} y={188} />
+          </svg>
+        )
+
+      case 'pkt-q23-six-bulbs':
+        return (
+          <svg viewBox="0 0 460 235" className="w-full max-w-lg mx-auto">
+            {/* Main top & bottom rails */}
+            <Wire d="M 65 42 L 400 42 L 400 192 L 65 192 Z" />
+            {/* Two inner parallel branches */}
+            <Wire d="M 225 42 L 225 192 M 312 42 L 312 192" />
+            <Battery x={65} y={117} label="ε" />
+            {/* Main trunk: Switch A and Bulb X + 1 return bulb */}
+            <Switch x={118} y={42} closed label="Switch A" />
+            <Bulb x={175} y={42} label="Bulb X" />
+            <Bulb x={145} y={192} />
+            {/* Branch B: Switch B + 2 bulbs */}
+            <Switch x={225} y={76} orientation="vertical" closed label="B" />
+            <Bulb x={225} y={122} />
+            <Bulb x={225} y={162} />
+            {/* Branch C: Switch C + 1 bulb, plus outer bulb */}
+            <Switch x={312} y={84} orientation="vertical" closed label="C" />
+            <Bulb x={312} y={144} />
+            <Bulb x={400} y={117} />
+            <Junction x={225} y={42} />
+            <Junction x={225} y={192} />
+            <Junction x={312} y={42} />
+            <Junction x={312} y={192} />
+          </svg>
+        )
+
+      case 'pkt-q24-xyz-switch':
+        return (
+          <svg viewBox="0 0 440 225" className="w-full max-w-md mx-auto">
+            <Wire d="M 85 40 L 360 40 L 360 188 L 85 188 Z" />
+            <Wire d="M 218 40 L 218 188" />
+            <Bulb x={85} y={114} label="X" labelDx={-24} labelDy={5} />
+            <Bulb x={218} y={114} label="Y" labelDx={24} labelDy={5} />
+            <Battery x={360} y={114} label="ε" labelDx={32} />
+            <Switch x={152} y={188} label="Switch" labelDy={24} />
+            <Bulb x={290} y={188} label="Z" labelDy={28} />
+            <Junction x={218} y={40} />
+            <Junction x={218} y={188} />
+          </svg>
+        )
+
+      case 'pkt-q27-sx-sy-four-resistors':
+        return (
+          <svg viewBox="0 0 460 220" className="w-full max-w-lg mx-auto">
+            <Wire d="M 65 45 L 395 45 L 395 180 L 65 180 Z" />
+            <Wire d="M 168 45 L 168 180 M 278 45 L 278 180" />
+            <Resistor x={65} y={112} orientation="vertical" label="R₁" labelDx={-16} />
+            <Resistor x={168} y={112} orientation="vertical" label="R₂" labelDx={-16} />
+            <Resistor x={278} y={112} orientation="vertical" label="R₃" labelDx={-16} />
+            <Resistor x={336} y={180} label="R₄" labelDy={-12} />
+            <Switch x={223} y={45} label="S_X" />
+            <Switch x={336} y={45} label="S_Y" />
+            <Battery x={395} y={112} label="ε" labelDx={32} />
+            <Junction x={168} y={45} />
+            <Junction x={168} y={180} />
+            <Junction x={278} y={45} />
+            <Junction x={278} y={180} />
+          </svg>
+        )
     }
   }
 

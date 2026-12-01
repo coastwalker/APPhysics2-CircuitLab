@@ -129,6 +129,11 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       {/* Top Meta Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F2937] bg-[#0D1322] px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-2">
+          {question.packetNumber !== undefined && (
+            <span className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-xs font-mono font-bold text-amber-300">
+              Booklet #{question.packetNumber}
+            </span>
+          )}
           {questionNumber !== undefined && (
             <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs font-mono font-bold text-slate-200">
               Q{questionNumber}

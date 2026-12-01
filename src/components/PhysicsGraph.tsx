@@ -354,11 +354,95 @@ export const PhysicsGraph: React.FC<PhysicsGraphProps> = ({ id, caption, classNa
             {pts.map(([r, yv], idx) => (
               <circle key={idx} cx={mapX(r)} cy={mapY(yv)} r={4.2} fill={AMBER} stroke="#0B1120" strokeWidth={1.3} />
             ))}
-            <text x={220} y={238} fill={TEXT} fontSize={12} fontWeight={600} textAnchor="middle" fontFamily="Inter, sans-serif">
+            <text x={220} y={238} fill={TEXT} fontSize={12} fontWeight={600} textAnchor="middle" transform="" fontFamily="Inter, sans-serif">
               External Resistance R (Ω)
             </text>
             <text x={16} y={115} fill={TEXT} fontSize={12} fontWeight={600} textAnchor="middle" transform="rotate(-90 16 115)" fontFamily="Inter, sans-serif">
               Inverse Current 1/I (A⁻¹)
+            </text>
+          </svg>
+        )
+      }
+
+      case 'pkt-q8-wire-xy-charge': {
+        // Time t: 10, 11, 12, 13, 14 (x = 80 + (t - 10) * 68)
+        // Cumulative Charge Q: 0, 1, 2, 3, 4 (y = 192 - Q * 38)
+        const mapX = (t: number) => 80 + (t - 10) * 68
+        const mapY = (q: number) => 192 - q * 38
+        return (
+          <svg viewBox="0 0 430 245" className="w-full max-w-md mx-auto">
+            {[10, 11, 12, 13, 14].map((t) => (
+              <g key={`tx-${t}`}>
+                <line
+                  x1={mapX(t)}
+                  y1={32}
+                  x2={mapX(t)}
+                  y2={192}
+                  stroke={GRID}
+                  strokeWidth={1.1}
+                  strokeDasharray={t > 10 ? '4 3' : undefined}
+                />
+                <text
+                  x={mapX(t)}
+                  y={211}
+                  fill={AXIS}
+                  fontSize={11.5}
+                  textAnchor="middle"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {t}
+                </text>
+              </g>
+            ))}
+            {[0, 1, 2, 3, 4].map((q) => (
+              <g key={`qy-${q}`}>
+                <line
+                  x1={80}
+                  y1={mapY(q)}
+                  x2={360}
+                  y2={mapY(q)}
+                  stroke={GRID}
+                  strokeWidth={1.1}
+                  strokeDasharray={q > 0 ? '4 3' : undefined}
+                />
+                <text
+                  x={70}
+                  y={mapY(q) + 4}
+                  fill={AXIS}
+                  fontSize={11.5}
+                  textAnchor="end"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  {q}
+                </text>
+              </g>
+            ))}
+            {/* Axes */}
+            <line x1={80} y1={192} x2={372} y2={192} stroke={AXIS} strokeWidth={2} />
+            <line x1={80} y1={192} x2={80} y2={22} stroke={AXIS} strokeWidth={2} />
+            {/* Wire X: constant Q = 3 C */}
+            <line x1={mapX(10)} y1={mapY(3)} x2={mapX(14)} y2={mapY(3)} stroke={AMBER} strokeWidth={3.2} />
+            <text x={mapX(11.55)} y={mapY(3) - 8} fill={AMBER} fontSize={12} fontWeight={700} textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+              Wire X
+            </text>
+            {/* Wire Y: dashed line from (10,0) to (14,4) */}
+            <line
+              x1={mapX(10)}
+              y1={mapY(0)}
+              x2={mapX(14)}
+              y2={mapY(4)}
+              stroke={CYAN}
+              strokeWidth={3}
+              strokeDasharray="6 4"
+            />
+            <text x={mapX(12.55)} y={mapY(2) + 18} fill={CYAN} fontSize={12} fontWeight={700} textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+              Wire Y
+            </text>
+            <text x={220} y={235} fill={TEXT} fontSize={12} fontWeight={600} textAnchor="middle" fontFamily="Inter, sans-serif">
+              Time (s)
+            </text>
+            <text x={22} y={112} fill={TEXT} fontSize={12} fontWeight={600} textAnchor="middle" transform="rotate(-90 22 112)" fontFamily="Inter, sans-serif">
+              Cumulative Charge (C)
             </text>
           </svg>
         )

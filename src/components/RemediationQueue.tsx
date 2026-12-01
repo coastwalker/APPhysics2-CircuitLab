@@ -8,7 +8,7 @@ import {
   ChevronRight,
   Sparkles,
 } from 'lucide-react'
-import { ALL_MCQS } from '../data'
+import { ALL_PRACTICE_MCQS } from '../data'
 import { UserProgress } from '../types'
 import { QuestionCard } from './QuestionCard'
 
@@ -35,7 +35,7 @@ export const RemediationQueue: React.FC<RemediationQueueProps> = ({
 }) => {
   const [currentIdx, setCurrentIdx] = useState(0)
 
-  const queueQuestions = ALL_MCQS.filter((q) => remediationIds.includes(q.id))
+  const queueQuestions = ALL_PRACTICE_MCQS.filter((q) => remediationIds.includes(q.id))
   const safeIdx = Math.min(currentIdx, Math.max(0, queueQuestions.length - 1))
   const currentQ = queueQuestions[safeIdx]
 
