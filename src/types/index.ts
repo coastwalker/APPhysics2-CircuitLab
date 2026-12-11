@@ -161,4 +161,4 @@ export interface UserProgress {
   examHistory: ExamRecord[]
 }
 
-export type AppView = 'dashboard' | 'packet' | 'drill' | 'exam' | 'remediation'
+export type AppView = 'dashboard' | 'cheatsheet' | 'packet' | 'drill' | 'exam' | 'remediation'

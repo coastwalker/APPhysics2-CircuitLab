@@ -108,6 +108,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
             <div className="flex flex-wrap gap-3 pt-2">
               <button
+                onClick={() => onChangeView('cheatsheet')}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-extrabold text-[#090D16] hover:bg-emerald-300 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+              >
+                <Zap className="h-4 w-4" />
+                Test-Tomorrow Cheat Sheet
+              </button>
+              <button
                 onClick={() => onChangeView('packet')}
                 className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-bold text-[#090D16] hover:bg-amber-300 shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
               >

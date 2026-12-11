@@ -2,6 +2,7 @@ import React from 'react'
 import {
   Cpu,
   LayoutDashboard,
+  Zap,
   ClipboardCheck,
   BookOpenCheck,
   Timer,
@@ -39,6 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     pill?: string
   }> = [
     { id: 'dashboard', label: 'Mastery Hub', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'cheatsheet', label: 'Cheat Sheet', icon: <Zap className="h-4 w-4 text-emerald-400" /> },
     {
       id: 'packet',
       label: 'Class Packet',

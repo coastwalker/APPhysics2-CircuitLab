@@ -7,6 +7,7 @@ import { LoginGate } from './components/LoginGate'
 import { Navbar } from './components/Navbar'
 import { EquationSheetDrawer } from './components/EquationSheetDrawer'
 import { Dashboard } from './components/Dashboard'
+import { CheatSheet } from './components/CheatSheet'
 import { SimpleCircuitsPacket } from './components/SimpleCircuitsPacket'
 import { TopicDrill } from './components/TopicDrill'
 import { ExamSimulator } from './components/ExamSimulator'
@@ -73,6 +74,8 @@ export default function App() {
             onResetProgress={resetProgress}
           />
         )}
+
+        {activeView === 'cheatsheet' && <CheatSheet />}
 
         {activeView === 'packet' && (
           <SimpleCircuitsPacket
