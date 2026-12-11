@@ -49,7 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'exam', label: 'Exam Simulator', icon: <Timer className="h-4 w-4" /> },
     {
       id: 'remediation',
-      label: 'Remediation',
+      label: 'Error Bank',
       icon: <RotateCcw className="h-4 w-4" />,
       badge: remediationCount,
     },

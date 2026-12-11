@@ -3,15 +3,17 @@ import {
   CheckCircle2,
   XCircle,
   Flag,
-  Lightbulb,
   AlertTriangle,
   Sparkles,
   CheckSquare,
   Circle,
+  BookOpen,
   ChevronDown,
   ChevronUp,
+  Lock,
+  RotateCcw,
 } from 'lucide-react'
-import { MCQQuestion } from '../types'
+import { MCQQuestion, QuestionAttempt } from '../types'
 import { MathText } from './MathText'
 import { CircuitDiagram } from './CircuitDiagram'
 import { PhysicsGraph } from './PhysicsGraph'
@@ -21,16 +23,20 @@ interface QuestionCardProps {
   question: MCQQuestion
   questionNumber?: number
   totalQuestions?: number
-  /** 'drill' allows instant submit + hint + feedback. 'exam' locks feedback until review. 'exam-review' shows graded answers read-only. */
-  mode: 'drill' | 'exam' | 'exam-review'
+  /**
+   * 'drill': strict single submission; once submitted (or if savedAttempt exists), permanently locked & graded.
+   * 'error-bank': allows retrying a missed question from the Error Bank (one submission per retry attempt).
+   * 'exam': locks feedback during timed exam.
+   * 'exam-review': shows graded answers read-only after exam submission.
+   */
+  mode: 'drill' | 'error-bank' | 'exam' | 'exam-review'
+  savedAttempt?: QuestionAttempt
   selectedAnswers?: ('A' | 'B' | 'C' | 'D')[]
   onSelectChange?: (answers: ('A' | 'B' | 'C' | 'D')[]) => void
   onSubmitted?: (selected: ('A' | 'B' | 'C' | 'D')[], isCorrect: boolean) => void
   isFlagged?: boolean
   onToggleFlag?: () => void
-  alreadyMastered?: boolean
-  onClearRemediation?: () => void
-  showClearRemediation?: boolean
+  onNextAfterErrorBank?: () => void
 }
 
 export function isSelectionCorrect(
@@ -48,32 +54,37 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   questionNumber,
   totalQuestions,
   mode,
+  savedAttempt,
   selectedAnswers: controlledSelected,
   onSelectChange,
   onSubmitted,
   isFlagged = false,
   onToggleFlag,
-  alreadyMastered = false,
-  onClearRemediation,
-  showClearRemediation = false,
+  onNextAfterErrorBank,
 }) => {
   const [internalSelected, setInternalSelected] = useState<('A' | 'B' | 'C' | 'D')[]>([])
-  const [submitted, setSubmitted] = useState(false)
-  const [showHint, setShowHint] = useState(false)
-  const [showTrapBreakdown, setShowTrapBreakdown] = useState(true)
+  const [localSubmitted, setLocalSubmitted] = useState(false)
+  const [showStepByStep, setShowStepByStep] = useState(false)
 
-  // Reset local state when question changes
+  // Reset local selection/guide state when question changes
   useEffect(() => {
     setInternalSelected([])
-    setSubmitted(false)
-    setShowHint(false)
-    setShowTrapBreakdown(true)
+    setLocalSubmitted(false)
+    setShowStepByStep(false)
   }, [question.id])
 
-  const selected = controlledSelected ?? internalSelected
+  const isLockedInDrill = mode === 'drill' && (!!savedAttempt || localSubmitted)
+  const isLockedInErrorBank = mode === 'error-bank' && localSubmitted
+  const isGraded = mode === 'exam-review' || isLockedInDrill || isLockedInErrorBank
+
+  // In drill mode, if already submitted previously, display the student's saved choices
+  const selected =
+    mode === 'drill' && savedAttempt
+      ? savedAttempt.selectedAnswers
+      : controlledSelected ?? internalSelected
+
   const isSelectTwo = question.questionType === 'select-two'
   const mod = getModuleById(question.moduleId)
-  const isGraded = mode === 'exam-review' || (mode === 'drill' && submitted)
   const isCorrect = isGraded ? isSelectionCorrect(selected, question.correctAnswers) : false
 
   const handleOptionClick = (optId: 'A' | 'B' | 'C' | 'D') => {
@@ -86,7 +97,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       } else if (selected.length < 2) {
         next = [...selected, optId]
       } else {
-        // Replace oldest selection so user doesn't get stuck
         next = [selected[1], optId]
       }
     } else {
@@ -101,18 +111,21 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   }
 
   const handleSubmit = () => {
-    if (mode !== 'drill') return
+    if (mode !== 'drill' && mode !== 'error-bank') return
+    if (isGraded) return
     if (isSelectTwo && selected.length !== 2) return
     if (!isSelectTwo && selected.length !== 1) return
 
     const correct = isSelectionCorrect(selected, question.correctAnswers)
-    setSubmitted(true)
+    setLocalSubmitted(true)
     onSubmitted?.(selected, correct)
   }
 
-  const handleRetry = () => {
+  const handleRetryInErrorBank = () => {
+    if (mode !== 'error-bank') return
     setInternalSelected([])
-    setSubmitted(false)
+    setLocalSubmitted(false)
+    setShowStepByStep(false)
   }
 
   const canSubmit = isSelectTwo ? selected.length === 2 : selected.length === 1
@@ -151,26 +164,48 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
               SELECT TWO (All-or-Nothing)
             </span>
           )}
-          {alreadyMastered && mode === 'drill' && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
-              <CheckCircle2 className="h-3 w-3" /> Mastered
+          {isLockedInDrill && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                isCorrect
+                  ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-300'
+                  : 'border-rose-500/35 bg-rose-500/12 text-rose-300'
+              }`}
+            >
+              {isCorrect ? (
+                <>
+                  <CheckCircle2 className="h-3 w-3" /> Graded: Correct
+                </>
+              ) : (
+                <>
+                  <XCircle className="h-3 w-3" /> Graded: Wrong (In Error Bank)
+                </>
+              )}
             </span>
           )}
         </div>
 
-        {onToggleFlag && (
-          <button
-            onClick={onToggleFlag}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-              isFlagged
-                ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
-                : 'border-[#1F2937] bg-[#111827] text-slate-400 hover:text-slate-200 hover:border-slate-600'
-            }`}
-          >
-            <Flag className={`h-3.5 w-3.5 ${isFlagged ? 'fill-amber-400 text-amber-400' : ''}`} />
-            {isFlagged ? 'Flagged' : 'Flag'}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {(mode === 'drill' || mode === 'error-bank') && !isGraded && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-400">
+              <Lock className="h-3 w-3 text-slate-500" /> 1 Attempt Only
+            </span>
+          )}
+
+          {mode === 'exam' && onToggleFlag && (
+            <button
+              onClick={onToggleFlag}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                isFlagged
+                  ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
+                  : 'border-[#1F2937] bg-[#111827] text-slate-400 hover:text-slate-200 hover:border-slate-600'
+              }`}
+            >
+              <Flag className={`h-3.5 w-3.5 ${isFlagged ? 'fill-amber-400 text-amber-400' : ''}`} />
+              {isFlagged ? 'Flagged' : 'Flag'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Body */}
@@ -226,25 +261,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-
-        {/* Collapsible Hint (Drill mode only, before grading or anytime) */}
-        {mode === 'drill' && (
-          <div>
-            <button
-              onClick={() => setShowHint((h) => !h)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 transition-colors cursor-pointer"
-            >
-              <Lightbulb className="h-3.5 w-3.5" />
-              {showHint ? 'Hide Strategy Hint' : 'Need a Hint?'}
-              {showHint ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-            </button>
-            {showHint && (
-              <div className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/8 px-4 py-3 text-xs sm:text-sm text-amber-100 leading-relaxed">
-                <MathText text={question.hint} />
-              </div>
-            )}
           </div>
         )}
 
@@ -329,9 +345,14 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
           })}
         </div>
 
-        {/* Drill Action Bar */}
-        {mode === 'drill' && !submitted && (
-          <div className="flex items-center justify-end pt-1">
+        {/* Single-Attempt Submit Bar */}
+        {(mode === 'drill' || mode === 'error-bank') && !isGraded && (
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="text-xs text-slate-400">
+              {mode === 'drill'
+                ? 'You can only submit once. Wrong answers move to the Error Bank.'
+                : 'Error Bank retry: submit once to verify mastery.'}
+            </span>
             <button
               type="button"
               disabled={!canSubmit}
@@ -342,15 +363,14 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                   : 'bg-slate-800 text-slate-500 cursor-not-allowed'
               }`}
             >
-              Check Answer
+              Submit Answer
             </button>
           </div>
         )}
 
-        {/* Graded Feedback + Trap Breakdown */}
+        {/* Graded Result Banner + Step-by-Step Guide Toggle */}
         {isGraded && (
           <div className="space-y-4 pt-2 border-t border-[#1F2937]">
-            {/* Result Banner */}
             <div
               className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3.5 ${
                 isCorrect
@@ -367,96 +387,120 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                 <div>
                   <div className="text-sm font-bold">
                     {isCorrect
-                      ? 'Exact AP Mastery! +1 Streak'
-                      : `Missed — Correct Answer: ${question.correctAnswers.join(' & ')}`}
+                      ? mode === 'error-bank'
+                        ? 'Correct — Cleared from Error Bank!'
+                        : 'Correct!'
+                      : `Wrong — Correct Answer: ${question.correctAnswers.join(' & ')}`}
                   </div>
                   {!isCorrect && mode === 'drill' && (
-                    <p className="text-xs text-rose-200/80">
-                      Automatically added to your Remediation Queue so you can master this trap.
+                    <p className="text-xs text-rose-200/85">
+                      Saved to your <strong>Error Bank</strong> — you can retry this question later in the Error Bank.
+                    </p>
+                  )}
+                  {!isCorrect && mode === 'error-bank' && (
+                    <p className="text-xs text-rose-200/85">
+                      Still in your <strong>Error Bank</strong> — review the step-by-step guide below and retry later.
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                {showClearRemediation && isCorrect && onClearRemediation && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowStepByStep((s) => !s)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 transition-colors cursor-pointer"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  {showStepByStep ? 'Hide Step-by-Step Guide' : 'Show Step-by-Step Guide'}
+                  {showStepByStep ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  )}
+                </button>
+
+                {mode === 'error-bank' && isCorrect && onNextAfterErrorBank && (
                   <button
-                    onClick={onClearRemediation}
-                    className="rounded-lg bg-emerald-400 px-3 py-1.5 text-xs font-bold text-[#090D16] hover:bg-emerald-300 transition-colors cursor-pointer"
+                    type="button"
+                    onClick={onNextAfterErrorBank}
+                    className="rounded-lg bg-emerald-400 px-3.5 py-1.5 text-xs font-bold text-[#090D16] hover:bg-emerald-300 transition-colors cursor-pointer"
                   >
-                    Mark Remediated &amp; Remove
+                    Next in Error Bank →
                   </button>
                 )}
-                {mode === 'drill' && !isCorrect && (
+
+                {mode === 'error-bank' && !isCorrect && (
                   <button
-                    onClick={handleRetry}
-                    className="rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-500/30 transition-colors cursor-pointer"
+                    type="button"
+                    onClick={handleRetryInErrorBank}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-500/30 transition-colors cursor-pointer"
                   >
-                    Try Again
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Retry in Error Bank
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Concise Solution Summary */}
-            <div className="rounded-xl border border-cyan-500/25 bg-[#0B1120] p-4 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-400">
-                <Sparkles className="h-3.5 w-3.5" />
-                Physics Derivation &amp; Summary
-              </div>
-              <p className="text-sm leading-relaxed text-slate-200">
-                <MathText text={question.solutionSummary} />
-              </p>
-              {question.apTip && (
-                <div className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                  <strong className="font-bold text-amber-300">AP 100% Tip: </strong>
-                  <MathText text={question.apTip} />
+            {/* Collapsible Step-by-Step Guide */}
+            {showStepByStep && (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-cyan-500/25 bg-[#0B1120] p-4 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-400">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Step-by-Step Solution Guide
+                  </div>
+                  <p className="text-sm leading-relaxed text-slate-200">
+                    <MathText text={question.solutionSummary} />
+                  </p>
+                  {question.apTip && (
+                    <div className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                      <strong className="font-bold text-amber-300">AP 100% Tip: </strong>
+                      <MathText text={question.apTip} />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {/* "Why Other Choices Are Wrong" Trap Breakdown */}
-            <div className="rounded-xl border border-[#1F2937] bg-[#0B1120] overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setShowTrapBreakdown((s) => !s)}
-                className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-rose-300 hover:bg-slate-800/40 transition-colors cursor-pointer"
-              >
-                <span className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-rose-400" />
-                  Why Other Choices Are Wrong (AP Trap Breakdown)
-                </span>
-                {showTrapBreakdown ? (
-                  <ChevronUp className="h-4 w-4 text-slate-400" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-slate-400" />
-                )}
-              </button>
-
-              {showTrapBreakdown && (
-                <div className="divide-y divide-[#1F2937] border-t border-[#1F2937]">
-                  {question.options.map((opt) => {
-                    const right = question.correctAnswers.includes(opt.id)
-                    return (
-                      <div key={opt.id} className="flex items-start gap-3 px-4 py-3 text-xs sm:text-sm">
-                        <span
-                          className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-[11px] font-bold ${
-                            right
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                              : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                          }`}
+                {/* Option-by-Option Step-by-Step Verification */}
+                <div className="rounded-xl border border-[#1F2937] bg-[#0B1120] overflow-hidden">
+                  <div className="flex items-center gap-2 px-4 py-3 text-xs font-bold uppercase tracking-wider text-rose-300 border-b border-[#1F2937]">
+                    <AlertTriangle className="h-4 w-4 text-rose-400" />
+                    Option-by-Option Breakdown (Why Each Choice Is Right or Wrong)
+                  </div>
+                  <div className="divide-y divide-[#1F2937]">
+                    {question.options.map((opt) => {
+                      const right = question.correctAnswers.includes(opt.id)
+                      return (
+                        <div
+                          key={opt.id}
+                          className="flex items-start gap-3 px-4 py-3 text-xs sm:text-sm"
                         >
-                          {opt.id}
-                        </span>
-                        <div className={right ? 'text-emerald-100 leading-relaxed' : 'text-slate-300 leading-relaxed'}>
-                          <MathText text={opt.trapExplanation} />
+                          <span
+                            className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-[11px] font-bold ${
+                              right
+                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                            }`}
+                          >
+                            {opt.id}
+                          </span>
+                          <div
+                            className={
+                              right
+                                ? 'text-emerald-100 leading-relaxed'
+                                : 'text-slate-300 leading-relaxed'
+                            }
+                          >
+                            <MathText text={opt.trapExplanation} />
+                          </div>
                         </div>
-                      </div>
-                    )
-                  })}
+                      )
+                    })}
+                  </div>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </div>

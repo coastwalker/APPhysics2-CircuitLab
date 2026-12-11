@@ -501,7 +501,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
             <p className="text-xs text-slate-400">
               Time used: <span className="font-mono text-slate-200">{formatClock(EXAM_DURATION_SECONDS - secondsLeft)}</span> •{' '}
               {missedCount > 0
-                ? `${missedCount} missed MCQ(s) have been automatically added to your Remediation Queue.`
+                ? `${missedCount} missed MCQ(s) have been automatically added to your Error Bank.`
                 : 'Flawless MCQ section! Zero missed questions!'}
             </p>
           </div>
@@ -535,7 +535,7 @@ export const ExamSimulator: React.FC<ExamSimulatorProps> = ({
               className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-400 transition-colors cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
-              Drill {missedCount} Missed Questions Now
+              Retry {missedCount} Missed Questions in Error Bank
             </button>
           )}
           <button

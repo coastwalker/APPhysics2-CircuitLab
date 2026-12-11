@@ -22,13 +22,11 @@ interface SimpleCircuitsPacketProps {
     selected: ('A' | 'B' | 'C' | 'D')[],
     isCorrect: boolean
   ) => void
-  onToggleFlag: (questionId: string) => void
 }
 
 export const SimpleCircuitsPacket: React.FC<SimpleCircuitsPacketProps> = ({
   progress,
   onRecordMCQ,
-  onToggleFlag,
 }) => {
   const [filter, setFilter] = useState<PacketFilter>('all')
   const [layoutMode, setLayoutMode] = useState<'focus' | 'worksheet'>('focus')
@@ -76,7 +74,7 @@ export const SimpleCircuitsPacket: React.FC<SimpleCircuitsPacketProps> = ({
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Every problem from your scanned <strong className="text-slate-100">Simple Circuits Topic Questions</strong>{' '}
               packet (<span className="font-mono text-amber-300">#1–#5, #8–#10, #12–#17, #19–#20, #23–#24, #27</span>),
-              complete with custom dark-mode schematics, step-by-step hints, and full AP Trap Breakdowns.
+              complete with custom dark-mode schematics, single-attempt grading, and post-submission Step-by-Step Solution Guides.
             </p>
           </div>
 
@@ -232,12 +230,10 @@ export const SimpleCircuitsPacket: React.FC<SimpleCircuitsPacketProps> = ({
             questionNumber={safeIdx + 1}
             totalQuestions={filteredQuestions.length}
             mode="drill"
+            savedAttempt={progress.attempts[activeQuestion.id]}
             onSubmitted={(selected, isCorrect) =>
               onRecordMCQ(activeQuestion.id, selected, isCorrect)
             }
-            isFlagged={progress.flaggedIds.includes(activeQuestion.id)}
-            onToggleFlag={() => onToggleFlag(activeQuestion.id)}
-            alreadyMastered={!!progress.attempts[activeQuestion.id]?.correct}
           />
         </div>
       ) : (
@@ -250,10 +246,8 @@ export const SimpleCircuitsPacket: React.FC<SimpleCircuitsPacketProps> = ({
               questionNumber={idx + 1}
               totalQuestions={filteredQuestions.length}
               mode="drill"
+              savedAttempt={progress.attempts[q.id]}
               onSubmitted={(selected, isCorrect) => onRecordMCQ(q.id, selected, isCorrect)}
-              isFlagged={progress.flaggedIds.includes(q.id)}
-              onToggleFlag={() => onToggleFlag(q.id)}
-              alreadyMastered={!!progress.attempts[q.id]?.correct}
             />
           ))}
         </div>

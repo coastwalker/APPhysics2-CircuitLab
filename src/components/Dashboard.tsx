@@ -126,7 +126,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 className="inline-flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/12 px-4 py-2.5 text-sm font-semibold text-rose-200 hover:bg-rose-500/20 transition-all cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
-                Remediation Queue ({remediationCount})
+                Error Bank ({remediationCount})
               </button>
             </div>
           </div>
@@ -181,7 +181,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div className="rounded-xl border border-[#1F2937] bg-[#111827] p-3">
                 <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                   <Target className="h-3.5 w-3.5 text-rose-400" />
-                  Weak Spots
+                  Error Bank
                 </div>
                 <div className="mt-1 font-mono text-lg font-bold text-rose-300">
                   {remediationCount}

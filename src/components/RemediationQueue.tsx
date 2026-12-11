@@ -1,41 +1,45 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import {
-  CheckCircle2,
   RotateCcw,
-  Flag,
   AlertCircle,
   ChevronLeft,
   ChevronRight,
   Sparkles,
 } from 'lucide-react'
 import { ALL_PRACTICE_MCQS } from '../data'
-import { UserProgress } from '../types'
 import { QuestionCard } from './QuestionCard'
 
 interface RemediationQueueProps {
-  remediationIds: string[]
-  progress: UserProgress
-  onRecordMCQ: (
+  errorBankIds: string[]
+  onRetryMCQ: (
     questionId: string,
     selected: ('A' | 'B' | 'C' | 'D')[],
     isCorrect: boolean
   ) => void
-  onToggleFlag: (questionId: string) => void
-  onRemoveMissed: (questionId: string) => void
   onBackToDrill: () => void
 }
 
 export const RemediationQueue: React.FC<RemediationQueueProps> = ({
-  remediationIds,
-  progress,
-  onRecordMCQ,
-  onToggleFlag,
-  onRemoveMissed,
+  errorBankIds,
+  onRetryMCQ,
   onBackToDrill,
 }) => {
+  // Keep recently resolved question visible until the user navigates away so they can view the Step-by-Step Guide
+  const [recentlyClearedId, setRecentlyClearedId] = useState<string | null>(null)
   const [currentIdx, setCurrentIdx] = useState(0)
 
-  const queueQuestions = ALL_PRACTICE_MCQS.filter((q) => remediationIds.includes(q.id))
+  const displayIds = useMemo(() => {
+    if (recentlyClearedId && !errorBankIds.includes(recentlyClearedId)) {
+      return [...errorBankIds, recentlyClearedId]
+    }
+    return errorBankIds
+  }, [errorBankIds, recentlyClearedId])
+
+  const queueQuestions = useMemo(
+    () => ALL_PRACTICE_MCQS.filter((q) => displayIds.includes(q.id)),
+    [displayIds]
+  )
+
   const safeIdx = Math.min(currentIdx, Math.max(0, queueQuestions.length - 1))
   const currentQ = queueQuestions[safeIdx]
 
@@ -46,11 +50,12 @@ export const RemediationQueue: React.FC<RemediationQueueProps> = ({
           <Sparkles className="h-8 w-8" />
         </div>
         <h2 className="text-2xl font-extrabold text-slate-50">
-          Remediation Queue Clear — 100% Accuracy Zone!
+          Error Bank Empty — 100% Accuracy Zone!
         </h2>
         <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-          You have zero missed or flagged questions waiting for review. Keep pushing through Topic
-          Drill or test your speed in the 40-minute Exam Simulator.
+          You have zero wrong questions waiting in your Error Bank. Any question you miss in the
+          Class Packet, Topic Drill, or Exam Simulator will automatically appear here so you can
+          retry it later.
         </p>
         <div className="pt-2">
           <button
@@ -64,13 +69,9 @@ export const RemediationQueue: React.FC<RemediationQueueProps> = ({
     )
   }
 
-  const isMissed = progress.missedQueue.includes(currentQ.id)
-  const isFlagged = progress.flaggedIds.includes(currentQ.id)
-
-  const handleClear = () => {
-    if (isMissed) onRemoveMissed(currentQ.id)
-    if (isFlagged) onToggleFlag(currentQ.id)
-    setCurrentIdx((i) => Math.max(0, Math.min(i, queueQuestions.length - 2)))
+  const navigateTo = (nextIdx: number) => {
+    setRecentlyClearedId(null)
+    setCurrentIdx(Math.max(0, nextIdx))
   }
 
   return (
@@ -82,46 +83,41 @@ export const RemediationQueue: React.FC<RemediationQueueProps> = ({
             <RotateCcw className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-extrabold text-slate-50">
-              Missed &amp; Flagged Remediation Queue
-            </h2>
+            <h2 className="text-lg font-extrabold text-slate-50">Error Bank</h2>
             <p className="text-xs text-slate-400">
-              {queueQuestions.length} weak-spot question{queueQuestions.length === 1 ? '' : 's'}{' '}
-              remaining. Answer correctly and click &ldquo;Mark Remediated&rdquo; to drive this queue
-              to zero.
+              Every wrong question from Topic Drill, Class Packet, and Exam Simulator lands here.
+              Retry each question until your Error Bank reaches zero!
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono">
-          <span className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-rose-300">
-            <AlertCircle className="h-3.5 w-3.5" /> {progress.missedQueue.length} Missed
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-amber-300">
-            <Flag className="h-3.5 w-3.5" /> {progress.flaggedIds.length} Flagged
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 font-bold text-rose-300">
+            <AlertCircle className="h-3.5 w-3.5" /> {errorBankIds.length} Error Question
+            {errorBankIds.length === 1 ? '' : 's'}
           </span>
         </div>
       </div>
 
-      {/* Queue Navigator */}
+      {/* Error Bank Navigator */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1F2937] bg-[#0D1322] px-4 py-3">
         <div className="flex flex-wrap gap-1.5">
           {queueQuestions.map((q, idx) => {
             const active = idx === safeIdx
-            const qMissed = progress.missedQueue.includes(q.id)
+            const clearedNow = q.id === recentlyClearedId && !errorBankIds.includes(q.id)
             return (
               <button
                 key={q.id}
-                onClick={() => setCurrentIdx(idx)}
+                onClick={() => navigateTo(idx)}
                 className={`inline-flex h-7 min-w-[2.2rem] items-center justify-center gap-1 rounded-md border px-2 font-mono text-xs font-bold transition-all cursor-pointer ${
                   active
                     ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                    : qMissed
-                    ? 'border-rose-500/40 bg-rose-500/12 text-rose-300'
-                    : 'border-amber-500/40 bg-amber-500/12 text-amber-300'
+                    : clearedNow
+                    ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-300'
+                    : 'border-rose-500/40 bg-rose-500/12 text-rose-300'
                 }`}
               >
-                {idx + 1}
+                {q.packetNumber ? `#${q.packetNumber}` : idx + 1}
               </button>
             )
           })}
@@ -129,25 +125,18 @@ export const RemediationQueue: React.FC<RemediationQueueProps> = ({
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+            onClick={() => navigateTo(safeIdx - 1)}
             disabled={safeIdx === 0}
             className="inline-flex items-center gap-1 rounded-lg border border-[#1F2937] bg-[#111827] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 disabled:opacity-40 cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" /> Prev
           </button>
           <button
-            onClick={() => setCurrentIdx((i) => Math.min(queueQuestions.length - 1, i + 1))}
-            disabled={safeIdx === queueQuestions.length - 1}
+            onClick={() => navigateTo(Math.min(queueQuestions.length - 1, safeIdx + 1))}
+            disabled={safeIdx >= queueQuestions.length - 1 && !recentlyClearedId}
             className="inline-flex items-center gap-1 rounded-lg border border-[#1F2937] bg-[#111827] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-400/50 disabled:opacity-40 cursor-pointer"
           >
             Next <ChevronRight className="h-4 w-4" />
-          </button>
-          <button
-            onClick={handleClear}
-            className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/12 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
-            title="Remove this question from Remediation Queue"
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" /> Dismiss
           </button>
         </div>
       </div>
@@ -156,12 +145,17 @@ export const RemediationQueue: React.FC<RemediationQueueProps> = ({
         question={currentQ}
         questionNumber={safeIdx + 1}
         totalQuestions={queueQuestions.length}
-        mode="drill"
-        onSubmitted={(selected, isCorrect) => onRecordMCQ(currentQ.id, selected, isCorrect)}
-        isFlagged={isFlagged}
-        onToggleFlag={() => onToggleFlag(currentQ.id)}
-        showClearRemediation
-        onClearRemediation={handleClear}
+        mode="error-bank"
+        onSubmitted={(selected, isCorrect) => {
+          if (isCorrect) {
+            setRecentlyClearedId(currentQ.id)
+          }
+          onRetryMCQ(currentQ.id, selected, isCorrect)
+        }}
+        onNextAfterErrorBank={() => {
+          setRecentlyClearedId(null)
+          setCurrentIdx((i) => Math.max(0, Math.min(i, errorBankIds.length - 1)))
+        }}
       />
     </div>
   )

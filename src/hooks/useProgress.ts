@@ -50,10 +50,16 @@ export function useProgress() {
       questionId: string,
       selectedAnswers: ('A' | 'B' | 'C' | 'D')[],
       isCorrect: boolean,
-      options?: { autoClearMissed?: boolean }
+      options?: { isErrorBankRetry?: boolean }
     ) => {
       setProgress((prev) => {
         const existing = prev.attempts[questionId]
+
+        // Enforce single submission outside Error Bank retries
+        if (existing && !options?.isErrorBankRetry) {
+          return prev
+        }
+
         const nextStreak = isCorrect ? prev.streak + 1 : 0
         const nextBest = Math.max(prev.bestStreak, nextStreak)
 
@@ -62,7 +68,8 @@ export function useProgress() {
           if (!nextMissed.includes(questionId)) {
             nextMissed.push(questionId)
           }
-        } else if (options?.autoClearMissed) {
+        } else if (options?.isErrorBankRetry) {
+          // Answered correctly in Error Bank -> clear from Error Bank!
           nextMissed = nextMissed.filter((id) => id !== questionId)
         }
 
@@ -155,11 +162,11 @@ export function useProgress() {
     }
   }, [])
 
-  const remediationIds = Array.from(new Set([...progress.missedQueue, ...progress.flaggedIds]))
+  const errorBankIds = progress.missedQueue
 
   return {
     progress,
-    remediationIds,
+    errorBankIds,
     recordMCQAttempt,
     toggleFlag,
     removeFromMissedQueue,

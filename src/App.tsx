@@ -20,10 +20,8 @@ export default function App() {
 
   const {
     progress,
-    remediationIds,
+    errorBankIds,
     recordMCQAttempt,
-    toggleFlag,
-    removeFromMissedQueue,
     toggleFRQRubricPoint,
     saveFRQDraft,
     recordExam,
@@ -59,7 +57,7 @@ export default function App() {
         activeView={activeView}
         onChangeView={handleChangeView}
         streak={progress.streak}
-        remediationCount={remediationIds.length}
+        remediationCount={errorBankIds.length}
         packetProgressText={packetProgressText}
         onOpenEquations={() => setEquationDrawerOpen(true)}
         onLogout={handleLogout}
@@ -69,7 +67,7 @@ export default function App() {
         {activeView === 'dashboard' && (
           <Dashboard
             progress={progress}
-            remediationCount={remediationIds.length}
+            remediationCount={errorBankIds.length}
             onSelectModule={handleSelectModule}
             onChangeView={handleChangeView}
             onResetProgress={resetProgress}
@@ -82,7 +80,6 @@ export default function App() {
             onRecordMCQ={(qId, selected, isCorrect) =>
               recordMCQAttempt(qId, selected, isCorrect)
             }
-            onToggleFlag={toggleFlag}
           />
         )}
 
@@ -93,7 +90,6 @@ export default function App() {
             onRecordMCQ={(qId, selected, isCorrect) =>
               recordMCQAttempt(qId, selected, isCorrect)
             }
-            onToggleFlag={toggleFlag}
             onToggleFRQRubric={toggleFRQRubricPoint}
             onSaveFRQDraft={saveFRQDraft}
           />
@@ -108,13 +104,10 @@ export default function App() {
 
         {activeView === 'remediation' && (
           <RemediationQueue
-            remediationIds={remediationIds}
-            progress={progress}
-            onRecordMCQ={(qId, selected, isCorrect) =>
-              recordMCQAttempt(qId, selected, isCorrect)
+            errorBankIds={errorBankIds}
+            onRetryMCQ={(qId, selected, isCorrect) =>
+              recordMCQAttempt(qId, selected, isCorrect, { isErrorBankRetry: true })
             }
-            onToggleFlag={toggleFlag}
-            onRemoveMissed={removeFromMissedQueue}
             onBackToDrill={() => handleChangeView('drill')}
           />
         )}

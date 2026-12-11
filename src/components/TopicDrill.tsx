@@ -13,7 +13,6 @@ interface TopicDrillProps {
     selected: ('A' | 'B' | 'C' | 'D')[],
     isCorrect: boolean
   ) => void
-  onToggleFlag: (questionId: string) => void
   onToggleFRQRubric: (frqId: string, pointId: string) => void
   onSaveFRQDraft: (frqId: string, partLabel: string, value: string) => void
 }
@@ -22,7 +21,6 @@ export const TopicDrill: React.FC<TopicDrillProps> = ({
   initialModule,
   progress,
   onRecordMCQ,
-  onToggleFlag,
   onToggleFRQRubric,
   onSaveFRQDraft,
 }) => {
@@ -189,12 +187,10 @@ export const TopicDrill: React.FC<TopicDrillProps> = ({
             questionNumber={safeIdx + 1}
             totalQuestions={filteredQuestions.length}
             mode="drill"
+            savedAttempt={progress.attempts[currentQuestion.id]}
             onSubmitted={(selected, isCorrect) =>
               onRecordMCQ(currentQuestion.id, selected, isCorrect)
             }
-            isFlagged={progress.flaggedIds.includes(currentQuestion.id)}
-            onToggleFlag={() => onToggleFlag(currentQuestion.id)}
-            alreadyMastered={!!progress.attempts[currentQuestion.id]?.correct}
           />
         </div>
       ) : (
